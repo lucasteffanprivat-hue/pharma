@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lernkartei – Klinische Pharmakologie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #F5F3EE;
+  --surface:  #FAFAF8;
+  --border:   #E2DDD5;
+  --ink:      #1C1917;
+  --ink2:     #57534E;
+  --ink3:     #A8A29E;
+  --green:    #166534;
+  --green-bg: #DCFCE7;
+  --red:      #991B1B;
+  --red-bg:   #FEE2E2;
+  --amber:    #92400E;
+  --amber-bg: #FEF3C7;
+  --blue:     #1E40AF;
+  --blue-bg:  #DBEAFE;
+  --teal:     #115E59;
+  --teal-bg:  #CCFBF1;
+  --purple:   #5B21B6;
+  --purple-bg:#EDE9FE;
+  --accent:   #166534;
+  --radius:   10px;
+  --mono:     'DM Mono', monospace;
+  --serif:    'Instrument Serif', serif;
+  --sans:     'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ── Header ── */
+.site-header {
+  background: var(--ink);
+  color: #fff;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.site-logo {
+  font-family: var(--serif);
+  font-size: 18px;
+  letter-spacing: 0.01em;
+  color: #fff;
+}
+.site-logo span { color: #6EE7B7; }
+.header-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #78716C;
+  letter-spacing: 0.08em;
+}
+
+/* ── Hero ── */
+.hero {
+  padding: 4rem 2rem 3rem;
+  max-width: 900px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+.hero-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink3);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-sub {
+  font-size: 15px;
+  color: var(--ink2);
+  max-width: 560px;
+  margin-bottom: 2rem;
+  font-weight: 300;
+}
+.stats-row {
+  display: flex;
+  gap: 2.5rem;
+  flex-wrap: wrap;
+}
+.stat-item { display: flex; flex-direction: column; gap: 2px; }
+.stat-num {
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ink);
+  transition: color 0.3s;
+}
+.stat-num.green { color: var(--green); }
+.stat-num.red   { color: var(--red); }
+.stat-num.blue  { color: var(--blue); }
+.stat-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+
+/* ── Progress bar ── */
+.progress-wrap {
+  background: var(--border);
+  height: 3px;
+  width: 100%;
+  position: sticky;
+  top: 56px;
+  z-index: 99;
+}
+.progress-bar {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.5s ease;
+  width: 0%;
+}
+
+/* ── Main layout ── */
+.main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+/* ── Controls ── */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filter-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.filter-btn:hover { border-color: var(--ink3); color: var(--ink); }
+.filter-btn.active {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.mode-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.mode-btn {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.mode-btn:hover { border-color: var(--ink3); }
+.mode-btn.active {
+  background: var(--blue-bg);
+  color: var(--blue);
+  border-color: #93C5FD;
+  font-weight: 500;
+}
+.btn-shuffle {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink3);
+  cursor: pointer;
+  margin-left: auto;
+  transition: all 0.15s;
+}
+.btn-shuffle:hover { color: var(--ink); border-color: var(--ink3); }
+.btn-reset {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid #FCA5A5;
+  background: transparent;
+  color: var(--red);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-reset:hover { background: var(--red-bg); }
+
+/* ── Card scene ── */
+.card-scene {
+  perspective: 1400px;
+  margin-bottom: 1.5rem;
+}
+.card-wrap {
+  width: 100%;
+  min-height: 320px;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+}
+.card-wrap.flipped { transform: rotateY(180deg); }
+.card-face {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  min-height: 320px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem 2.25rem;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.card-back { transform: rotateY(180deg); }
+
+/* Card front */
+.card-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+}
+.cat-red    { background: var(--red-bg);    color: var(--red); }
+.cat-amber  { background: var(--amber-bg);  color: var(--amber); }
+.cat-teal   { background: var(--teal-bg);   color: var(--teal); }
+.cat-blue   { background: var(--blue-bg);   color: var(--blue); }
+.cat-purple { background: var(--purple-bg); color: var(--purple); }
+
+.freq-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+.freq-dots { display: flex; gap: 4px; }
+.freq-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.freq-dot.d-red    { background: #EF4444; }
+.freq-dot.d-amber  { background: #F59E0B; }
+.freq-dot.d-teal   { background: #10B981; }
+.freq-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  letter-spacing: 0.08em;
+}
+
+.card-question {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+.card-hint {
+  font-size: 13px;
+  color: var(--ink3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.card-hint::before {
+  content: '';
+  display: inline-block;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--ink3);
+  flex-shrink: 0;
+}
+.flip-cue {
+  position: absolute;
+  bottom: 1.5rem;
+  right: 2rem;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ink3);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.flip-cue::before {
+  content: '↩';
+  font-size: 13px;
+}
+
+/* Card back */
+.answer-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.answer-label::before {
+  content: '✓';
+  font-size: 12px;
+}
+.card-answer {
+  font-family: var(--serif);
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+.card-exp {
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.7;
+  border-top: 1px solid var(--border);
+  padding-top: 0.875rem;
+  margin-top: 0.875rem;
+  margin-bottom: 3.5rem;
+}
+.mark-row {
+  display: flex;
+  gap: 10px;
+  position: absolute;
+  bottom: 1.5rem;
+  left: 2.25rem;
+  right: 2.25rem;
+}
+.mark-btn {
+  flex: 1;
+  padding: 9px;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.mark-btn:hover { transform: translateY(-1px); }
+.mark-btn.correct-active {
+  background: var(--green-bg);
+  color: var(--green);
+  border-color: #86EFAC;
+}
+.mark-btn.wrong-active {
+  background: var(--red-bg);
+  color: var(--red);
+  border-color: #FCA5A5;
+}
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center;
+  padding: 5rem 2rem;
+  color: var(--ink3);
+}
+.empty-state p { font-family: var(--serif); font-size: 1.2rem; font-style: italic; }
+
+/* ── Nav ── */
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 1rem;
+}
+.nav-btn {
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 400;
+  padding: 9px 22px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-btn:hover:not(:disabled) { border-color: var(--ink3); background: var(--bg); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+.nav-counter {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink3);
+  letter-spacing: 0.06em;
+}
+.save-status {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink3);
+  min-height: 20px;
+  transition: color 0.3s;
+}
+.save-status.saved { color: var(--green); }
+.save-status.error { color: var(--red); }
+
+/* ── Footer ── */
+.site-footer {
+  margin-top: 4rem;
+  border-top: 1px solid var(--border);
+  padding: 1.5rem 2rem;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.footer-text {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink3);
+  letter-spacing: 0.06em;
+}
+.footer-link {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink3);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+}
+.footer-link:hover { color: var(--ink); }
+
+/* ── Keyboard hint ── */
+.kb-hint {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0.75rem 0;
+  margin-bottom: 0.5rem;
+}
+.kb-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--ink3);
+}
+.kb-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 10px;
+  color: var(--ink2);
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .hero { padding: 2.5rem 1.25rem 2rem; }
+  .main { padding: 1.5rem 1.25rem; }
+  .site-footer { padding: 1.25rem; }
+  .card-face { padding: 1.5rem 1.25rem; }
+  .card-question { font-size: 1.1rem; }
+  .flip-cue { display: none; }
+  .kb-hint { display: none; }
+  .mark-row { left: 1.25rem; right: 1.25rem; }
+  .stats-row { gap: 1.5rem; }
+}
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.hero { animation: fadeUp 0.5s ease both; }
+.controls { animation: fadeUp 0.5s 0.1s ease both; }
+.card-scene { animation: fadeUp 0.5s 0.2s ease both; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-logo">Pharmako<span>.</span>lernkartei</div>
+  <div class="header-meta">SS 2015 – 2025 · QB09</div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-bar" id="prog-bar"></div>
+</div>
+
+<div class="hero">
+  <div class="hero-tag">Klinische Pharmakologie · Prüfungsvorbereitung</div>
+  <h1>Die <em>häufigsten</em><br>Prüfungsfragen.</h1>
+  <p class="hero-sub">27 Lernkarten aus 11 Jahren Staatsexamen. Bewertet, gefiltert, gemischt – dein Fortschritt wird automatisch gespeichert.</p>
+  <div class="stats-row">
+    <div class="stat-item">
+      <span class="stat-num" id="s-total">27</span>
+      <span class="stat-label">Karten</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num green" id="s-correct">0</span>
+      <span class="stat-label">Gewusst</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num red" id="s-wrong">0</span>
+      <span class="stat-label">Wiederholen</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num blue" id="s-pct">0%</span>
+      <span class="stat-label">Fortschritt</span>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+
+  <div class="controls">
+    <div class="filter-row" id="filters">
+      <button class="filter-btn active" data-cat="all">Alle</button>
+      <button class="filter-btn" data-cat="Antipsychotika">Antipsychotika</button>
+      <button class="filter-btn" data-cat="Antibiotika">Antibiotika</button>
+      <button class="filter-btn" data-cat="Antidiabetika">Antidiabetika</button>
+      <button class="filter-btn" data-cat="Anästhesie">Anästhesie</button>
+      <button class="filter-btn" data-cat="HIV">HIV</button>
+      <button class="filter-btn" data-cat="Asthma/COPD">Asthma / COPD</button>
+      <button class="filter-btn" data-cat="Onkologie">Onkologie</button>
+      <button class="filter-btn" data-cat="Rheuma">Rheuma</button>
+      <button class="filter-btn" data-cat="GI/H.pylori">GI / H. pylori</button>
+      <button class="filter-btn" data-cat="Antidepressiva">Antidepressiva</button>
+      <button class="filter-btn" data-cat="Sonstiges">Sonstiges</button>
+    </div>
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="all">Alle Karten</button>
+      <button class="mode-btn" data-mode="wrong">Nur Wiederholen</button>
+      <button class="mode-btn" data-mode="unseen">Nicht bewertet</button>
+      <button class="btn-shuffle" id="btn-shuffle">⇄ Mischen</button>
+      <button class="btn-reset" id="btn-reset">Zurücksetzen</button>
+    </div>
+  </div>
+
+  <div class="kb-hint">
+    <span class="kb-item"><span class="kb-key">Space</span> umdrehen</span>
+    <span class="kb-item"><span class="kb-key">←</span><span class="kb-key">→</span> navigieren</span>
+    <span class="kb-item"><span class="kb-key">G</span> gewusst</span>
+    <span class="kb-item"><span class="kb-key">N</span> nochmal</span>
+  </div>
+
+  <div class="card-scene">
+    <div class="card-wrap" id="card" tabindex="0" role="button" aria-label="Karte umdrehen">
+      <div class="card-face card-front" id="card-front"></div>
+      <div class="card-face card-back"  id="card-back"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="nav-btn" id="btn-prev">← Zurück</button>
+    <span class="nav-counter" id="counter">1 / 27</span>
+    <button class="nav-btn" id="btn-next">Weiter →</button>
+  </div>
+
+  <div class="save-status" id="save-status" aria-live="polite"></div>
+
+</main>
+
+<footer class="site-footer">
+  <span class="footer-text">Pharmako.lernkartei · SS 2015–2025 · QB09</span>
+  <a class="footer-link" href="https://github.com" target="_blank">GitHub Pages ↗</a>
+</footer>
+
+<script>
+(function () {
+'use strict';
+
+var CARDS = [
+  {id:1,cat:'Antipsychotika',freq:6,q:'Welches Antipsychotikum hat das GERINGSTE Risiko für extrapyramidalmotorische Störungen (EPS)?',hint:'Frage 6× gestellt – SS 2015 bis 2025',a:'Clozapin',exp:'Clozapin ist ein atypisches Neuroleptikum mit sehr geringer D2-Blockade und starker Bindung an D4-, 5-HT2A- und M-Rezeptoren → minimale EPS. Cave: Agranulozytose-Risiko → regelmäßige Blutbildkontrollen obligat. Merke: Haloperidol und Benperidol = höchstes EPS-Risiko.'},
+  {id:2,cat:'Antipsychotika',freq:4,q:'Welches Neuroleptikum ist KEIN atypisches Neuroleptikum?',hint:'Typisches vs. atypisches Neuroleptikum',a:'Haloperidol (ebenso: Benperidol, Flupentixol, Levomepromazin)',exp:'Atypische Neuroleptika: Clozapin, Olanzapin, Quetiapin, Risperidon, Aripiprazol. Typische (klassische) Neuroleptika: Haloperidol, Benperidol, Flupentixol, Levomepromazin. Atypische haben geringere EPS, aber andere UAW (metabolisches Syndrom, Gewichtszunahme).'},
+  {id:3,cat:'Antipsychotika',freq:3,q:'Reihenfolge aufsteigender antipsychotischer Potenz: Levomepromazin, Clozapin, Benperidol?',hint:'Niederpotent → hochpotent',a:'Levomepromazin < Clozapin < Benperidol',exp:'Niederpotente Neuroleptika (Levomepromazin) = stark sedierend, schwach antipsychotisch. Hochpotente (Benperidol, Haloperidol) = stark antipsychotisch, hohes EPS-Risiko. Faustregel: je höher die antipsychotische Potenz, desto höher das EPS-Risiko.'},
+  {id:4,cat:'Antidiabetika',freq:5,q:'Der Wirkmechanismus von Metformin beruht vermutlich auf …?',hint:'5× gestellt – sicher lernen!',a:'Hemmung der Glukagon-vermittelten Signalübertragung (AMPK-Aktivierung → ↓ hepatische Glukoneogenese)',exp:'Metformin aktiviert AMPK → hemmt mitochondrialen Komplex I → ↓ cAMP → ↓ Glukagon-Wirkung in der Leber → ↓ Glukoneogenese. Kein Effekt auf Insulinsekretion! Kein Hypoglykämie-Risiko. Merke: NICHT Insulinsekretion ↑, NICHT DPP-1-Aktivierung, NICHT PPARγ-Hemmung.'},
+  {id:5,cat:'Antidiabetika',freq:4,q:'Empagliflozin / Dapagliflozin: Welche Aussage ist RICHTIG?',hint:'SGLT-2-Inhibitoren',a:'Führt zu Glucoseausscheidung mit dem Urin (SGLT-2-Hemmung im proximalen Tubulus)',exp:'SGLT-2-Inhibitoren hemmen selektiv den Na-Glukose-Cotransporter 2 → Glukosurie. NICHT: Inkretinhormon, NICHT höheres Hypo-Risiko als Sulfonylharnstoffe, NICHT höhere SGLT-1-Selektivität. Zusatzvorteile: kardiovaskulärer Schutz, Gewichtsreduktion. UAW: genitale Mykosen, Fournier-Gangrän.'},
+  {id:6,cat:'Antidiabetika',freq:3,q:'Was ist der Vorteil von Gliniden gegenüber Sulfonylharnstoffen?',hint:'Kurzwirksame Insulinsekretagoga',a:'Schnellerer Wirkungseintritt und kürzere Wirkdauer → bessere Steuerbarkeit, geringeres Hypo-Risiko bei ausgelassener Mahlzeit',exp:'Glinide (Repaglinid, Nateglinid) stimulieren wie Sulfonylharnstoffe die Insulinsekretion, wirken aber schneller und kürzer. KEIN Vorteil bei Gewichtsneutralität oder Kosten.'},
+  {id:7,cat:'Anästhesie',freq:5,q:'Inhalationsnarkotika: Was bedeutet ein hoher Blut-Gas-Verteilungskoeffizient (λ)?',hint:'5× gestellt',a:'Hoher λ → große Mengen lösen sich im Blut → LANGSAMER Wirkeintritt und langsames Erwachen',exp:'Je mehr Anästhetikum im Blut gelöst wird, desto länger dauert es, bis der Partialdruck im Gehirn ansteigt. Desfluran (λ≈0,42) = schnellste Steuerbarkeit. Halothan (λ≈2,3) = langsam. Lachgas (λ≈0,47) = schnell.'},
+  {id:8,cat:'Anästhesie',freq:4,q:'Was ist die wichtigste UAW von Esketamin / S-Ketamin für die Narkose?',hint:'4× gestellt',a:'Halluzinationen (Dissoziationen, Albträume, Dysphorie)',exp:'S-Ketamin ist ein NMDA-Antagonist → Dissoziative Anästhesie. Positiv: keine Atemdepression, Bronchodilatation, gute Analgesie, Blutdruckanstieg. Negativ: Halluzinationen → Kombination mit Benzodiazepin empfohlen. KEIN Blutdruckabfall, KEIN intraokularer Druckabfall.'},
+  {id:9,cat:'Anästhesie',freq:3,q:'Warum wirkt Thiopental trotz langer Halbwertszeit nur kurz?',hint:'Barbiturat-Kinetik',a:'Schnelle Umverteilung vom Gehirn in Muskel und Fettgewebe – nicht durch Metabolismus!',exp:'Thiopental ist hoch lipophil → gelangt sehr schnell ins Gehirn. Wirkungsende durch Umverteilung in Muskel/Fett, NICHT durch Metabolismus. Bei Dauergabe Kumulation → nicht zur TIVA geeignet.'},
+  {id:10,cat:'HIV',freq:4,q:'Enfuvirtid – welcher Wirkstoffklasse gehört es an?',hint:'4× gestellt',a:'Fusionsinhibitor: bindet an gp-41 des HI-Virus → verhindert Membranfusion mit der Wirtszelle',exp:'Enfuvirtid ist ein Peptid (36 Aminosäuren) → nur s.c.-Injektion möglich. Bindet an gp-41-Heptadrepeatpeptid → verhindert Konformationsänderung für Fusion. KEIN Proteaseinhibitor, KEIN NRTI/NNRTI, KEIN CCR5-Blocker (= Maraviroc).'},
+  {id:11,cat:'HIV',freq:3,q:'HLA-B*5701 – Kontraindikation für welches Medikament?',hint:'Pharmakogenetik – obligater Vortest',a:'Abacavir (NRTI)',exp:'HLA-B*5701-Träger: sehr hohes Risiko für schwere Überempfindlichkeitsreaktion auf Abacavir (Fieber, Exanthem, Multiorganbeteiligung). Test vor Therapiebeginn obligatorisch. NICHT: Morphin, Emtricitabin. Azathioprin → TPMT-Test; Irinotecan → UGT1A1.'},
+  {id:12,cat:'HIV',freq:2,q:'Cobicistat – welche Rolle hat es in der HIV-Therapie?',hint:'Pharmakologischer Booster',a:'CYP3A4-Inhibitor zur Verlängerung der Wirkdauer antiviraler Wirkstoffe – keine eigene antivirale Wirkung',exp:'Cobicistat hemmt CYP3A4 stark → ↑ Plasmaspiegel der Kombinationspartner (z.B. Elvitegravir). Analog zu Ritonavir-Boosting. In Fixkombinationen wie Genvoya oder Stribild enthalten.'},
+  {id:13,cat:'Asthma/COPD',freq:5,q:'Welches Medikament hat bei der COPD KEINEN Stellenwert?',hint:'5× gestellt',a:'Cromoglicinsäure',exp:'Cromoglicinsäure hemmt die Mastzellaktivierung → wirksam bei allergischem Asthma (Prophylaxe), NICHT bei COPD. COPD-Therapie: LAMA (Tiotropium, Glycopyrronium, Aclidinium), LABA (Indacaterol, Olodaterol, Formoterol), ICS bei häufigen Exazerbationen, Roflumilast.'},
+  {id:14,cat:'Asthma/COPD',freq:3,q:'Tiotropiumbromid – welche Aussage ist FALSCH?',hint:'LAMA bei COPD und Asthma',a:'FALSCH: Es gibt eine Fixkombination mit Budesonid (ICS). Richtig: Fixkombi mit Olodaterol (Spiolto Respimat).',exp:'Tiotropium: M3-Antagonist, 1×/Tag. Fixkombi mit Olodaterol (Spiolto) oder als Teil von Trimbow (Beclometason + Formoterol). KEINE eigenständige Fixkombi mit Budesonid! Auch bei Asthma ab Stufe 4 zugelassen.'},
+  {id:15,cat:'GI/H.pylori',freq:5,q:'H.-pylori-Eradikation: Welche Aussage ist FALSCH?',hint:'5× gestellt – alle Schemata kennen!',a:'FALSCH: Tetrazyklin ist Bestandteil der französischen/italienischen Tripletherapie. Richtig: Tetrazyklin nur in der bismutbasierten Quadrupeltherapie.',exp:'Französische Tripel: PPI + Clarithromycin + Amoxicillin. Italienische Tripel: PPI + Clarithromycin + Metronidazol. Bismut-Quadrupel: PPI + Bismut + Tetrazyklin + Metronidazol. PPI immer enthalten! Therapiekontrolle nach 6–8 Wochen.'},
+  {id:16,cat:'GI/H.pylori',freq:3,q:'C.-difficile-Infektion – welches Antibiotikum ist am WENIGSTEN geeignet?',hint:'Pseudomembranöse Kolitis',a:'Cefalexin (Cephalosporin der 1. Generation) – wirkt nicht gegen C. difficile und kann CDI auslösen',exp:'Geeignet: Vancomycin p.o. 4×125 mg, Fidaxomicin p.o. 2×200 mg, Metronidazol p.o./i.v. (2. Wahl), Bezlotoxumab i.v. (Rezidivprophylaxe). Cephalosporine sind klassische CDI-Auslöser → kontraindiziert.'},
+  {id:17,cat:'Antibiotika',freq:5,q:'Welche Antibiotikakombination ist am WENIGSTEN sinnvoll?',hint:'5× gestellt',a:'Penicillin V + Amoxicillin (zwei Beta-Lactame mit identischer PBP-Bindungsstelle)',exp:'Beide konkurrieren um dieselben Penicillin-Binding-Proteins → kein additiver Effekt, nur mehr UAW. Sinnvolle Kombis: Pen G + Gentamicin (synergistisch), INAH + ETB + PZA + RIF (TBC), Meropenem + Vancomycin.'},
+  {id:18,cat:'Antibiotika',freq:3,q:'Tobramycin (Aminoglykosid) – worauf achtet man bei der Dosierung?',hint:'PK/PD-Konzept',a:'Cmax/MHK möglichst hoch (konzentrationsabhängige Wirkung + postantibiotischer Effekt) → Einmalgabe täglich',exp:'Aminoglykoside wirken konzentrationsabhängig: Ziel Cmax/MHK ≥ 8–10. Toxizität (Nephro-/Ototoxizität) hängt vom Talspiegel ab → Talspiegel niedrig halten. Merke: Makrolide = zeitabhängig (T>MHK).'},
+  {id:19,cat:'Onkologie',freq:4,q:'CML mit Philadelphia-Chromosom t(9;22) = BCR-ABL-Fusion: Mittel der Wahl?',hint:'Targeted therapy – Paradigmenwechsel',a:'Imatinib (BCR-ABL-Tyrosinkinaseinhibitor)',exp:'Imatinib hemmt selektiv BCR-ABL-Tyrosinkinase → Paradigma der zielgerichteten Tumortherapie. Auch bei GIST (c-Kit). Bei Resistenz → Dasatinib, Nilotinib, Bosutinib.'},
+  {id:20,cat:'Onkologie',freq:3,q:'Capecitabin vs. 5-FU: Warum ist Capecitabin bevorzugt?',hint:'Prodrug-Konzept',a:'Bevorzugte Aktivierung zu 5-FU in Tumorzellen durch Thymidinphosphorylase (TP), die in Tumorgewebe überexprimiert ist',exp:'Capecitabin = orales Prodrug → 3-stufige Aktivierung zu 5-FU, letzter Schritt durch TP. TP in Tumorzellen überexprimiert → selektivere Wirkung im Tumor, weniger systemische Toxizität als i.v. 5-FU.'},
+  {id:21,cat:'Onkologie',freq:3,q:'Blinatumomab – welches Antigen muss die Tumorzelle präsentieren?',hint:'BiTE-Antikörper bei B-ALL',a:'CD19 (B-Zell-spezifisches Antigen)',exp:'Blinatumomab = bispezifischer T-Zell-Engager (BiTE): bindet CD19 auf B-Zellen und CD3 auf T-Zellen → T-Zell-vermittelte Lyse. CD33 → Gemtuzumab (AML). CD22 → Inotuzumab (ALL). CD20 → Rituximab.'},
+  {id:22,cat:'Rheuma',freq:4,q:'MTX wird nicht mehr vertragen (war wirksam) – beste Alternative bei RA ohne ungünstige Prognosefaktoren?',hint:'csDMARD-Eskalation',a:'Leflunomid',exp:'Leflunomid hemmt DHODH → ↓ Pyrimidinsynthese → ↓ T-Zell-Proliferation. Bei MTX-Unverträglichkeit (nicht -Versagen) bevorzugte Alternative. Gleiche Wirksamkeit. Cave: Hepatotoxizität, lange HWZ, Teratogenität → Auswaschprozedur nötig.'},
+  {id:23,cat:'Antidepressiva',freq:4,q:'Citalopram 10 mg für 4 Wochen, keine Wirkung, keine NW – was tun?',hint:'SSRI-Dosisanpassung – 4× gestellt',a:'Dosis auf 40 mg erhöhen (therapeutischer Bereich 20–40 mg; 10 mg ist nur Einschleichdosis)',exp:'10 mg = Startdosis. Bei ausbleibender Wirkung UND guter Verträglichkeit nach 4 Wochen → Dosissteigerung. Erst nach 6–8 Wochen auf endgültige Wirksamkeit beurteilen. MAO-Hemmer + SSRI = kontraindiziert (Serotonin-Syndrom)!'},
+  {id:24,cat:'Antidepressiva',freq:3,q:'Stärkster CYP2D6-Inhibitor unter den Antidepressiva?',hint:'Wichtig für Tamoxifen-Interaktion!',a:'Paroxetin (stärkster), gefolgt von Fluoxetin und Bupropion',exp:'Starke CYP2D6-Hemmer: Paroxetin > Fluoxetin > Bupropion. Schwach: Duloxetin, Citalopram. Klinisch: Tamoxifen → aktiver Metabolit Endoxifen via CYP2D6. Paroxetin/Fluoxetin hemmen dies → ↓ Tamoxifen-Wirkung → kontraindiziert bei Brustkrebspatientinnen!'},
+  {id:25,cat:'Sonstiges',freq:6,q:'Was ist KEIN Bestandteil des Medikationsprozesses (in der Praxis)?',hint:'6× gestellt',a:'Entsorgung der Arzneimittelverpackung / Auftreten einer Nebenwirkung',exp:'Medikationsprozess: Verordnung → Dokumentation → Zubereitung → Applikation/Abgabe → Überwachung. Verpackungsentsorgung ist kein Schritt. Das Auftreten einer NW ist ein Ereignis, kein Prozessschritt.'},
+  {id:26,cat:'Sonstiges',freq:3,q:'Loperamid wirkt lokal im Darm – warum keine ZNS-Wirkung bei Normaldosierung?',hint:'µ-Opioid-Agonist ohne ZNS-Effekt',a:'Loperamid ist Substrat von P-Glykoprotein (MDR1) → wird aktiv aus dem ZNS heraustransportiert',exp:'P-Glykoprotein an der Blut-Hirn-Schranke pumpt Loperamid zurück ins Blut → kein ZNS-Effekt. Bei P-Gp-Hemmung (z.B. Chinidin) oder Überdosierung → zentrale Opiatwirkung möglich!'},
+  {id:27,cat:'Sonstiges',freq:3,q:'FOLFOX + welches Antiemetikum ist KONTRAINDIZIERT wegen schwerer NW?',hint:'CYP3A4-Interaktion',a:'Aprepitant (NK1-Antagonist) – hemmt CYP3A4 → ↑ 5-FU-Exposition → lebensbedrohliche Toxizität',exp:'Für FOLFOX (moderat emetogen): 5-HT3-Antagonist + Dexamethason – ohne Aprepitant! Aprepitant nur bei hoch emetogenen Schemata (Cisplatin) und bei FOLFOX kontraindiziert.'}
+];
+
+var CAT_COLOR = {
+  'Antipsychotika':'red','Antibiotika':'amber','Antidiabetika':'teal',
+  'Anästhesie':'blue','HIV':'purple','Asthma/COPD':'teal',
+  'Onkologie':'amber','Rheuma':'blue','GI/H.pylori':'teal',
+  'Antidepressiva':'red','Sonstiges':'blue'
+};
+
+var filtered = [], current = 0, flipped = false;
+var scores = {}, activeMode = 'all', activeCat = 'all', saveTimer = null;
+var LS_KEY = 'pharmako_lernkartei_v1';
+
+var $card    = document.getElementById('card');
+var $front   = document.getElementById('card-front');
+var $back    = document.getElementById('card-back');
+var $counter = document.getElementById('counter');
+var $prev    = document.getElementById('btn-prev');
+var $next    = document.getElementById('btn-next');
+var $progBar = document.getElementById('prog-bar');
+var $status  = document.getElementById('save-status');
+
+function loadProgress() {
+  try { var r = localStorage.getItem(LS_KEY); if (r) scores = JSON.parse(r); } catch(e) {}
+}
+
+function saveProgress() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(scores)); } catch(e) {}
+  setStatus('saved', '✓ gespeichert');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ setStatus('',''); }, 2500);
+}
+
+function setStatus(cls, msg) {
+  $status.className = 'save-status' + (cls ? ' '+cls : '');
+  $status.textContent = msg;
+}
+
+function freqDots(freq) {
+  var h = '<div class="freq-dots">';
+  for (var i = 1; i <= 6; i++) {
+    var cls = 'freq-dot';
+    if (i <= freq) cls += freq >= 5 ? ' d-red' : freq >= 3 ? ' d-amber' : ' d-teal';
+    h += '<span class="' + cls + '"></span>';
+  }
+  h += '</div><span class="freq-label">' + freq + '× gestellt</span>';
+  return '<div class="freq-row">' + h + '</div>';
+}
+
+function applyFilter() {
+  var pool = activeCat === 'all' ? CARDS.slice() : CARDS.filter(function(c){ return c.cat === activeCat; });
+  if (activeMode === 'wrong')  pool = pool.filter(function(c){ return scores[c.id] === 'wrong'; });
+  if (activeMode === 'unseen') pool = pool.filter(function(c){ return !scores[c.id] || scores[c.id] === 'none'; });
+  filtered = pool;
+  current = 0;
+  flipped = false;
+  $card.classList.remove('flipped');
+  render();
+}
+
+function updateStats() {
+  var total   = filtered.length;
+  var correct = filtered.filter(function(c){ return scores[c.id] === 'correct'; }).length;
+  var wrong   = filtered.filter(function(c){ return scores[c.id] === 'wrong'; }).length;
+  var pct     = total ? Math.round(correct / total * 100) : 0;
+  document.getElementById('s-total').textContent   = total;
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent   = wrong;
+  document.getElementById('s-pct').textContent     = pct + '%';
+  $progBar.style.width = pct + '%';
+}
+
+function render() {
+  updateStats();
+  if (!filtered.length) {
+    $front.innerHTML = '<div class="empty-state"><p>Keine Karten in dieser Auswahl.</p></div>';
+    $back.innerHTML  = '';
+    $counter.textContent = '0 / 0';
+    $prev.disabled = $next.disabled = true;
+    return;
+  }
+  var c   = filtered[current];
+  var s   = scores[c.id] || 'none';
+  var col = CAT_COLOR[c.cat] || 'blue';
+
+  $front.innerHTML =
+    '<span class="card-cat cat-' + col + '">' + c.cat + '</span>' +
+    freqDots(c.freq) +
+    '<div class="card-question">' + c.q + '</div>' +
+    '<div class="card-hint">' + c.hint + '</div>' +
+    '<div class="flip-cue">Antwort anzeigen</div>';
+
+  $back.innerHTML =
+    '<span class="card-cat cat-' + col + '">' + c.cat + '</span>' +
+    freqDots(c.freq) +
+    '<div class="answer-label">Richtige Antwort</div>' +
+    '<div class="card-answer">' + c.a + '</div>' +
+    '<div class="card-exp">' + c.exp + '</div>' +
+    '<div class="mark-row">' +
+      '<button class="mark-btn' + (s==='correct'?' correct-active':'') + '" data-val="correct">✓ Gewusst</button>' +
+      '<button class="mark-btn' + (s==='wrong'?' wrong-active':'') + '" data-val="wrong">↺ Nochmal</button>' +
+    '</div>';
+
+  $back.querySelectorAll('.mark-btn').forEach(function(btn) {
+    btn.addEventListener('click', function(e) { e.stopPropagation(); markCard(btn.dataset.val); });
+  });
+
+  $counter.textContent = (current + 1) + ' / ' + filtered.length;
+  $prev.disabled = current === 0;
+  $next.disabled = current === filtered.length - 1;
+}
+
+function flipCard() {
+  flipped = !flipped;
+  $card.classList.toggle('flipped', flipped);
+}
+
+function navigate(dir) {
+  flipped = false;
+  $card.classList.remove('flipped');
+  current = Math.max(0, Math.min(filtered.length - 1, current + dir));
+  render();
+}
+
+function markCard(val) {
+  var c = filtered[current];
+  if (!c) return;
+  scores[c.id] = scores[c.id] === val ? 'none' : val;
+  render();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveProgress, 600);
+  if (val === 'correct' && current < filtered.length - 1) {
+    setTimeout(function(){ navigate(1); }, 380);
+  }
+}
+
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+}
+
+// Events
+$card.addEventListener('click', flipCard);
+$card.addEventListener('keydown', function(e) {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  if (e.key === 'ArrowRight') navigate(1);
+  if (e.key === 'ArrowLeft')  navigate(-1);
+  if (e.key.toLowerCase() === 'g') markCard('correct');
+  if (e.key.toLowerCase() === 'n') markCard('wrong');
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.target === document.body || e.target === $card) {
+    if (e.key === 'ArrowRight') { e.preventDefault(); navigate(1); }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); navigate(-1); }
+  }
+});
+
+$prev.addEventListener('click', function(){ navigate(-1); });
+$next.addEventListener('click', function(){ navigate(1); });
+
+document.getElementById('filters').addEventListener('click', function(e) {
+  var btn = e.target.closest('.filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  activeCat = btn.dataset.cat;
+  applyFilter();
+});
+
+document.querySelectorAll('.mode-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.mode-btn').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    activeMode = btn.dataset.mode;
+    applyFilter();
+  });
+});
+
+document.getElementById('btn-shuffle').addEventListener('click', function() {
+  shuffle(filtered);
+  current = 0; flipped = false;
+  $card.classList.remove('flipped');
+  render();
+});
+
+document.getElementById('btn-reset').addEventListener('click', function() {
+  if (!confirm('Wirklich alle Bewertungen zurücksetzen?')) return;
+  scores = {};
+  try { localStorage.removeItem(LS_KEY); } catch(e) {}
+  setStatus('', '');
+  applyFilter();
+});
+
+// Init
+loadProgress();
+applyFilter();
+$card.focus();
+
+})();
+</script>
+</body>
+</html>
