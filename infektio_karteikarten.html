@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infektio Karteikarten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F2EB;--surface:#FDFCF9;--surface-alt:#EFECE4;
+  --ink:#1A1814;--ink-mid:#5A5650;--ink-soft:#9A958E;
+  --accent:#C4431A;--accent-light:#F5E8E2;--accent-mid:#E8825A;
+  --gold:#A87C2A;--gold-light:#F5EDD8;
+  --teal:#1A6B5A;--teal-light:#E0EFEB;
+  --green:#2A7A3B;--green-light:#E2F0E5;
+  --red:#B0291F;--red-light:#F5E2E0;
+  --border:rgba(26,24,20,.12);--border-strong:rgba(26,24,20,.25);
+  --radius:4px;--radius-lg:10px;
+  --card-w:min(680px,94vw);--card-h:clamp(300px,44vw,410px);
+}
+html{font-size:16px}
+body{font-family:'Fraunces',Georgia,serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+.view{display:none;flex-direction:column;flex:1;align-items:center}
+.view.active{display:flex}
+
+/* HOME */
+#home{justify-content:center;padding:2rem;gap:0}
+.home-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent-mid);margin-bottom:.75rem;text-align:center}
+.home-title{font-size:clamp(1.8rem,5vw,3rem);font-weight:300;line-height:1.15;text-align:center;margin-bottom:.4rem}
+.home-title em{font-style:italic;color:var(--accent-mid)}
+.home-sub{font-size:.95rem;color:var(--ink-soft);font-style:italic;text-align:center;margin-bottom:2rem}
+.home-stats{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem}
+.home-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.85rem 1.5rem;text-align:center}
+.stat-num{font-size:1.8rem;font-weight:600;color:var(--accent);display:block;line-height:1}
+.stat-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px;display:block}
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;width:min(640px,100%);margin-bottom:1.75rem}
+.mode-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.2rem 1.2rem 1rem;cursor:pointer;transition:all .18s ease;text-align:left}
+.mode-card:hover{border-color:var(--accent);box-shadow:0 4px 20px rgba(196,67,26,.12);transform:translateY(-2px)}
+.mode-icon{font-size:1.4rem;margin-bottom:.4rem}
+.mode-title{font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:.2rem}
+.mode-desc{font-size:.82rem;color:var(--ink-soft);font-style:italic;line-height:1.5}
+.topic-filter-wrap{width:min(640px,100%)}
+.topic-filter-lbl{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.6rem;display:block}
+.topic-pills{display:flex;gap:6px;flex-wrap:wrap}
+.topic-pill{font-family:'DM Mono',monospace;font-size:11px;padding:5px 12px;border:1px solid var(--border-strong);border-radius:100px;background:transparent;color:var(--ink-mid);cursor:pointer;transition:all .15s}
+.topic-pill:hover{border-color:var(--accent);color:var(--accent)}
+
+/* QUIZ */
+#quiz{padding:1.5rem 1rem 2rem;gap:1.1rem}
+.progress-wrap{width:var(--card-w)}
+.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem}
+.prog-lbl{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-soft);letter-spacing:.08em}
+.score-pills{display:flex;gap:6px}
+.sc-pill{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:2px 10px;border-radius:100px}
+.sc-ok{background:var(--green-light);color:var(--green)}
+.sc-no{background:var(--red-light);color:var(--red)}
+.prog-bg{height:4px;background:var(--border);border-radius:100px;overflow:hidden}
+.prog-fill{height:100%;background:var(--accent);border-radius:100px;transition:width .35s ease}
+.topic-tag{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:4px 12px;border-radius:100px;background:var(--accent-light);color:var(--accent);align-self:flex-start}
+
+/* FLIP CARD */
+.flip-scene{width:var(--card-w);height:var(--card-h);perspective:1200px;cursor:pointer}
+.flip-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,0,.2,1)}
+.flip-card.flipped{transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--radius-lg);border:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+.card-face.back{transform:rotateY(180deg)}
+
+/* Front */
+.front-inner{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 2rem;text-align:center;gap:.85rem}
+.q-num-lbl{font-family:'DM Mono',monospace;font-size:10px;color:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase}
+.q-text-el{font-size:clamp(.95rem,2.4vw,1.15rem);font-weight:600;line-height:1.5;color:var(--ink);white-space:pre-line}
+.face-hint{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-soft);margin-top:auto;letter-spacing:.06em}
+
+/* Back */
+.back-inner{flex:1;display:flex;flex-direction:column;padding:1.4rem 1.6rem;overflow-y:auto;gap:.8rem}
+.back-sec-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--ink-soft)}
+.back-answer{font-size:clamp(.85rem,1.9vw,.93rem);line-height:1.7;color:var(--ink-mid);white-space:pre-line}
+.back-nums-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.num-pill{font-family:'DM Mono',monospace;font-size:11px;padding:2px 8px;border-radius:100px;background:var(--surface-alt);color:var(--ink-mid);border:1px solid var(--border)}
+.ans-badge{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;padding:3px 10px;border-radius:100px;background:var(--teal-light);color:var(--teal)}
+.back-note{font-size:.82rem;font-style:italic;color:var(--accent);line-height:1.5;border-left:2px solid var(--accent-mid);padding-left:.75rem}
+
+/* Action buttons */
+.action-row{display:flex;gap:10px;width:var(--card-w);flex-wrap:wrap}
+.action-btn{flex:1;min-width:110px;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.04em;padding:.65rem 1rem;border-radius:var(--radius-lg);border:1px solid var(--border-strong);background:var(--surface);color:var(--ink-mid);cursor:pointer;transition:all .15s ease;text-align:center}
+.action-btn:hover{border-color:var(--ink);color:var(--ink)}
+.btn-green{border-color:var(--green)!important;color:var(--green)!important;background:var(--green-light)!important}
+.btn-green:hover{background:var(--green)!important;color:#fff!important}
+.btn-red{border-color:var(--red)!important;color:var(--red)!important;background:var(--red-light)!important}
+.btn-red:hover{background:var(--red)!important;color:#fff!important}
+.btn-primary{border-color:var(--accent)!important;color:var(--accent)!important}
+.btn-primary:hover{background:var(--accent)!important;color:#fff!important}
+
+.nav-row{display:flex;gap:8px;align-items:center;width:var(--card-w);justify-content:space-between}
+.nav-btn{font-family:'DM Mono',monospace;font-size:12px;padding:.5rem .9rem;border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:var(--surface);color:var(--ink-mid);cursor:pointer;transition:all .15s}
+.nav-btn:hover:not(:disabled){border-color:var(--ink);color:var(--ink)}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.nav-center{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-soft);text-align:center}
+.kbd{display:inline-block;font-family:'DM Mono',monospace;font-size:10px;padding:1px 5px;border:1px solid var(--border-strong);border-radius:3px;color:var(--ink-soft);background:var(--surface-alt)}
+.quit-btn{font-family:'DM Mono',monospace;font-size:11px;color:var(--ink-soft);background:none;border:none;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;transition:all .15s}
+.quit-btn:hover{color:var(--ink);text-decoration-color:var(--ink-soft)}
+
+/* Flash */
+.flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .15s;z-index:50}
+.flash.show{opacity:1}
+.flash-ok{background:rgba(42,122,59,.08)}
+.flash-no{background:rgba(176,41,31,.08)}
+
+/* RESULTS */
+#results{justify-content:center;padding:2rem;gap:1.5rem;text-align:center}
+.res-emoji{font-size:3rem}
+.res-title{font-size:clamp(1.4rem,5vw,2.1rem);font-weight:300;line-height:1.2}
+.res-title em{font-style:italic;color:var(--accent-mid)}
+.res-score-row{display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap}
+.res-score-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.75rem;text-align:center}
+.res-big{font-size:2.2rem;font-weight:600;display:block;line-height:1}
+.res-big.g{color:var(--green)}.res-big.r{color:var(--red)}.res-big.a{color:var(--accent)}
+.res-lbl{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px;display:block}
+.missed-wrap{width:min(640px,100%);text-align:left}
+.missed-title{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:.75rem}
+.missed-list{display:flex;flex-direction:column;gap:6px}
+.missed-item{background:var(--surface);border:1px solid var(--red-light);border-left:3px solid var(--red);border-radius:var(--radius-lg);padding:.6rem .85rem;font-size:.88rem;color:var(--ink-mid)}
+.res-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.big-btn{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;letter-spacing:.04em;padding:.75rem 1.75rem;border-radius:var(--radius-lg);border:1px solid var(--border-strong);background:var(--surface);color:var(--ink-mid);cursor:pointer;transition:all .18s}
+.big-btn:hover{border-color:var(--ink);color:var(--ink)}
+.big-btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big-btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="flash" id="flash"></div>
+
+<!-- HOME -->
+<div class="view active" id="home">
+  <div class="home-eyebrow">QB04 Infektiologie &middot; SS 2015&ndash;2025</div>
+  <h1 class="home-title">Infektio <em>Karteikarten</em></h1>
+  <p class="home-sub">Prüfungsrelevante Dauerthemen &mdash; 18 Themengruppen</p>
+  <div class="home-stats">
+    <div class="home-stat"><span class="stat-num">18</span><span class="stat-lbl">Karten</span></div>
+    <div class="home-stat"><span class="stat-num" id="stat-best">&#8212;</span><span class="stat-lbl">Bestes Ergebnis</span></div>
+    <div class="home-stat"><span class="stat-num" id="stat-sessions">0</span><span class="stat-lbl">Durchläufe</span></div>
+  </div>
+  <div class="mode-grid">
+    <div class="mode-card" id="btn-all"><div class="mode-icon">&#127924;</div><div class="mode-title">Alle Karten</div><div class="mode-desc">Alle 18 Themengruppen in Reihenfolge</div></div>
+    <div class="mode-card" id="btn-shuffle"><div class="mode-icon">&#128256;</div><div class="mode-title">Zufalls-Mix</div><div class="mode-desc">Karten gemischt &mdash; jedes Mal neu</div></div>
+    <div class="mode-card" id="btn-missed"><div class="mode-icon">&#127919;</div><div class="mode-title">Falsche wiederholen</div><div class="mode-desc">Nur zuletzt falsch beantwortete Karten</div></div>
+    <div class="mode-card" id="btn-hottest"><div class="mode-icon">&#128293;</div><div class="mode-title">Prüfungshits</div><div class="mode-desc">Nur Themen, die 4&times; oder öfter gefragt wurden</div></div>
+  </div>
+  <div class="topic-filter-wrap">
+    <span class="topic-filter-lbl">Oder Thema wählen</span>
+    <div class="topic-pills" id="topic-pills"></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="view" id="quiz">
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <span class="prog-lbl" id="prog-lbl">Karte 1 / 18</span>
+      <div class="score-pills">
+        <span class="sc-pill sc-ok" id="sc-ok">&#10003; 0</span>
+        <span class="sc-pill sc-no" id="sc-no">&#10007; 0</span>
+      </div>
+    </div>
+    <div class="prog-bg"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="topic-tag" id="quiz-topic">Thema</div>
+  <div class="flip-scene" id="flip-scene">
+    <div class="flip-card" id="flip-card">
+      <div class="card-face front">
+        <div class="front-inner">
+          <span class="q-num-lbl" id="q-num-lbl"></span>
+          <p class="q-text-el" id="q-text"></p>
+          <span class="face-hint">Anklicken oder <span class="kbd">Leertaste</span> zum Aufdecken</span>
+        </div>
+      </div>
+      <div class="card-face back">
+        <div class="back-inner" id="back-inner"></div>
+      </div>
+    </div>
+  </div>
+  <div class="action-row" id="action-row"></div>
+  <div class="nav-row">
+    <button class="nav-btn" id="btn-prev">&#8592; Zurück</button>
+    <div class="nav-center"><span class="kbd">&#8592;</span> <span class="kbd">&#8594;</span> navigieren &nbsp;&middot;&nbsp; <span class="kbd">Y</span>/<span class="kbd">N</span> bewerten</div>
+    <button class="nav-btn" id="btn-next">Weiter &#8594;</button>
+  </div>
+  <button class="quit-btn" id="btn-quit">&#8592; Startseite</button>
+</div>
+
+<!-- RESULTS -->
+<div class="view" id="results">
+  <div class="res-emoji" id="res-emoji">&#127881;</div>
+  <h2 class="res-title" id="res-title">Durchlauf <em>abgeschlossen</em></h2>
+  <div class="res-score-row">
+    <div class="res-score-card"><span class="res-big g" id="res-ok">0</span><span class="res-lbl">Richtig</span></div>
+    <div class="res-score-card"><span class="res-big r" id="res-no">0</span><span class="res-lbl">Falsch</span></div>
+    <div class="res-score-card"><span class="res-big a" id="res-pct">0%</span><span class="res-lbl">Trefferquote</span></div>
+  </div>
+  <div class="missed-wrap" id="missed-wrap" style="display:none">
+    <div class="missed-title">Nochmal anschauen</div>
+    <div class="missed-list" id="missed-list"></div>
+  </div>
+  <div class="res-btns">
+    <button class="big-btn primary" id="btn-restart">Nochmal</button>
+    <button class="big-btn" id="btn-retry-wrong">Nur Falsche</button>
+    <button class="big-btn" id="btn-home2">&#8592; Startseite</button>
+  </div>
+</div>
+
+<script>
+var CARDS = [
+  {id:0,topic:"EBV / Infektiöse Mononukleose",count:6,
+   question:"Welche Aussage zur Infektiösen Mononukleose (EBV) ist FALSCH?\n\nHinweis: Achte auf die klassische Verwechslung mit Röteln-Komplikationen!",
+   nums:"F36, F66, F86, F112, F129, F200",sems:"SS18 · SS16 · SS15 · SS17 · SS21 · SS24",
+   answer:"FALSCH: \"Infektion in der SS führt zur Gregg'schen Trias (Katarakt, Herzfehler, Taubheit).\"\n→ Diese Trias gehört zu RÖTELN, nicht zu EBV!\n\nWeitere Falschaussage: \"Bei bakterieller Superinfektion Aminopenicilline geben.\"\n→ Kontraindiziert bei EBV (Exanthem-Risiko)!\n\nRichtige Fakten: Splenomegalie mit Rupturrisiko, Enzephalitis möglich, onkogen (PTLD).",
+   ans:"A / A / B / D / E / B",note:"6x gestellt – Verwechslung mit Röteln-Trias ist die häufigste Falle"},
+
+  {id:1,topic:"Guillain-Barré-Syndrom",count:2,
+   question:"Welche Aussage zum Guillain-Barré-Syndrom ist RICHTIG?\n\nTherapie? Wann tritt es auf?",
+   nums:"F8, F22",sems:"SS19 · SS18",
+   answer:"RICHTIG: GBS tritt nach bakteriellen/viralen Infektionen (C. jejuni, CMV) und nach Impfungen auf.\n\nTherapie: Immunglobuline i.v. ODER Plasmaseparation + ggf. Intensivmedizin.\n\nFALSCH: Therapie mit Ceftriaxon/Aciclovir wäre Meningitis-Therapie, nicht GBS.",
+   ans:"C (beide Male)",note:"Therapie-Verwechslung mit Meningoenzephalitis"},
+
+  {id:2,topic:"ESBL / MRGN",count:3,
+   question:"Welche Aussage zu ESBL ist FALSCH?\n\nWas kann ESBL NICHT inaktivieren?",
+   nums:"F15, F28, F65",sems:"SS19 · SS18 · SS16",
+   answer:"FALSCH: \"ESBL inaktiviert Carbapeneme.\"\n→ ESBL kann KEINE Carbapeneme inaktivieren!\nDas leisten Carbapenemasen / Metallo-Beta-Laktamasen.\n\nRICHTIG bei ESBL:\n• Inaktiviert Ceftazidim und/oder Cefotaxim\n• Plasmidkodiert\n• Wird durch Tazobactam gehemmt\n• Inaktiviert KEINE Carbapeneme\n\nMRGN: Piperacillin/Tazobactam IST eine Leitsubstanz (F65).",
+   ans:"D / B / C",note:"Carbapeneme sind NICHT ESBL-Substrat – Kernfakt"},
+
+  {id:3,topic:"Biofilm",count:3,
+   question:"Welche Aussage zu Biofilmen ist FALSCH?\n\nKlinische Relevanz? Wie viele Spezies?",
+   nums:"F16, F29, F125",sems:"SS19 · SS18 · SS21",
+   answer:"FALSCH (F16A): \"Biofilm-Wechselwirkungen sind in der Medizin bedeutungslos.\"\n→ Biofilme sind klinisch EXTREM relevant (Prothesen-, Katheterinfektionen)!\n\nFALSCH (F125B): \"Im Biofilm kann nur eine Bakterienart vorliegen.\"\n→ Biofilme können Mischkulturen mehrerer Spezies sein!\n\nRICHTIG (F29D): Quorum sensing und Scherkräfte ermöglichen Ablösung planktonischer Zellen.",
+   ans:"A / D / B",note:"Klinische Relevanz von Biofilm ist enorm"},
+
+  {id:4,topic:"Nosokomiale Pneumonie – Risikofaktoren",count:5,
+   question:"Was ist KEIN Risikofaktor für eine nosokomiale Pneumonie – sondern ein SCHUTZFAKTOR?",
+   nums:"F21, F46, F74, F108, F126",sems:"SS18 · SS20 · SS16 · SS17 · SS21",
+   answer:"KEIN Risikofaktor (= schützend):\n• Oberkörperhochlagerung 30–45° = Aspirationsprophylaxe!\n• Enterale Ernährung (besser als parenterale)\n• Spontanatmungsversuche (fördern Entwöhnung)\n\nRisikofaktoren: Sedierung, parenterale Ernährung, Katecholamine, lange Beatmung, H2-Blocker.\n\nTrockenheit des Narkosegases (F108A): am wenigsten relevant.",
+   ans:"A / A / E / A / B",note:"Oberkörperhochlagerung = SCHUTZ, nicht Risiko!"},
+
+  {id:5,topic:"Blutstrominfektionen",count:5,
+   question:"Welche Aussage zu Blutstrominfektionen / Sepsis ist FALSCH?\n\nWie lautet die Ersttherapie?",
+   nums:"F19, F24, F37, F110, F141",sems:"SS19 · SS18 · SS18 · SS17 · SS22",
+   answer:"FALSCH: \"Initial mit eng wirksamen AB behandeln\" (F19E, F37A).\n→ Ersttherapie IMMER breit kalkuliert, dann nach Antibiogramm deeskalieren!\n\nRICHTIG:\n• MRSA in Blutkultur = immer meldepflichtig (F24E, F110C)\n• Drei negative BK schliessen BSI nicht sicher aus\n• Mehrfache, zeitlich versetzte Abnahme vor AB-Gabe erhöht Sensitivität (F141B)\n• Jede Stunde Therapieverzögerung senkt Überlebensrate",
+   ans:"E / E / A / C / B",note:"Merke: BREIT starten, dann deeskalieren"},
+
+  {id:6,topic:"NSV – HIV-Risiko",count:3,
+   question:"Wie hoch ist das HIV-Infektionsrisiko nach Nadelstichverletzung (NSV)?\n\nIst das HIV-Risiko höher oder niedriger als das HCV-Risiko?",
+   nums:"F23, F94, F169",sems:"SS18 · SS17 · SS23",
+   answer:"HIV-Risiko nach NSV: 0,1–0,3 %\n\nHIV-Risiko ist NIEDRIGER als HCV-Risiko!\n(HCV: ~0,5–3 %)\n\nFALSCH (F23B): \"HIV-Risiko ist deutlich höher als HCV-Risiko.\"\n→ Das Gegenteil ist wahr!\n\nPEP: innerhalb von 24 h beginnen, möglichst unter 2 h nach Exposition.",
+   ans:"B / A / B",note:"0,1–0,3 % HIV – niedriger als HCV!"},
+
+  {id:7,topic:"NSV – HCV-Risiko",count:4,
+   question:"Wie hoch ist das HCV-Infektionsrisiko nach NSV?\n\nWas muss administrativ eingeleitet werden?",
+   nums:"F42, F130, F144, F156",sems:"SS20 · SS21 · SS22 · SS19",
+   answer:"HCV-Risiko nach NSV: 0,5–3 % (je nach Quelle 0,3–2 %)\n\nNach NSV immer D-Arztverfahren einleiten!\n\nHCV-PCR-Nachweis frühestens 2–3 Wochen nach Exposition möglich.\n\nZahlen der Jahrgänge:\n• F42: 0,5–3 %\n• F130: 0,3–2 %\n• F144: 0,4–1,5 %",
+   ans:"A / C / E / D",note:"D-Arztverfahren nicht vergessen!"},
+
+  {id:8,topic:"NSV – HBV-Prophylaxe",count:4,
+   question:"Anti-HBs = 900 IE/L nach abgeschlossener Grundimmunisierung. Was tun nach NSV?",
+   nums:"F67, F97, F136, F159, F215",sems:"SS16 · SS17 · SS22 · SS15 · SS25",
+   answer:"Anti-HBs ≥ 100 IE/L: KEINE weiteren Massnahmen nötig!\n\nAlgorithmus:\n• ≥ 100 IE/L → kein Handlungsbedarf\n• 10–100 IE/L → Aktivimpfung\n• unter 10 IE/L → Aktivimpfung + Hyperimmunglobulin (Simultanimpfung)\n\nFALSCH: Indinavir als Prophylaxe → das wäre HIV-PEP, nicht HBV-Prophylaxe!",
+   ans:"C / C / D / B / A",note:"900 IE/L = sicher immunisiert, kein Handlungsbedarf"},
+
+  {id:9,topic:"VRE",count:3,
+   question:"Welche Aussage zu VRE ist FALSCH?\n\nWas bedeuten VanA und VanB genau?",
+   nums:"F32, F104",sems:"SS18 · SS17",
+   answer:"FALSCH (F32A): \"VanB-Typ = Resistenz gegen Linezolid.\"\n→ VanB ist resistent gegen Vancomycin, aber NICHT gegen Teicoplanin und NICHT gegen Linezolid!\n\nFALSCH (F104B): \"E. faecalis ist häufiger VRE-resistent als E. faecium.\"\n→ E. faecalis ist SELTENER resistent!\n\nVanA: Resistenz gegen Vancomycin UND Teicoplanin.\nReservemittel: Linezolid, Tigecyclin, Daptomycin.",
+   ans:"A / B",note:"VanB ≠ Teicoplanin-resistent, ≠ Linezolid-resistent"},
+
+  {id:10,topic:"Infektiöse Endokarditis – Einteilung",count:3,
+   question:"Welche Aussage zur Einteilung der infektiösen Endokarditis trifft AM WENIGSTEN zu?\n\nAchtung: Fast identische Fragen, aber die Falschaussage springt!",
+   nums:"F114, F115, F118",sems:"SS20 · SS20 · SS21",
+   answer:"Die RICHTIGE Aussage (nicht Falschaussage!): \"Ohne Kulturnachweis kann definitive Diagnose nach Duke-Kriterien nicht gestellt werden.\"\n\nWas trotzdem gilt: Bei Kultur-negativer IE ist eine kalkulierte AB-Therapie dennoch erforderlich!\n\nMerke:\n• Nativklappe: AB mind. 4 Wochen\n• Kunstklappe: AB mind. 6 Wochen\n• Kunstklappe → mehr koagulasenegative Staphylokokken",
+   ans:"B / E / D",note:"Falschaussage springt zwischen den Jahrgängen!"},
+
+  {id:11,topic:"Virale ZNS-Infektionen",count:5,
+   question:"Aciclovir läuft bei Verdacht auf HSV-Enzephalitis. Die HSV-PCR kommt negativ zurück. Was tun?",
+   nums:"F43, F68, F70, F93, F201",sems:"SS20 · SS16 · SS16 · SS15 · SS24",
+   answer:"Aciclovir NICHT sofort absetzen!\n\nAb der 2. Woche: spezifischer Antikörperindex (AK-Index) bestimmen – kann weitere Hinweise liefern.\n\nFALSCH: \"Bei neg. HSV-PCR Therapie sofort einstellen\" (F68D, F93E = Falschaussagen).\n\nRICHTIG: Enteroviren = häufigste virale Ursache gutartiger, selbstlimitierender Meningitiden (F201E).\n\nJapanische Enzephalitis: Mückenübertragung, bei Asienreisenden denken.",
+   ans:"A / D / A / E / E",note:"Neg. HSV-PCR ≠ sofortiger Therapiestopp!"},
+
+  {id:12,topic:"Mumps – Falschaussage",count:4,
+   question:"Welche Aussage zu Mumps ist FALSCH?\n\nGibt es eine wirksame antivirale Therapie?",
+   nums:"F27, F87, F127, F220",sems:"SS18 · SS15 · SS21 · SS25",
+   answer:"FALSCH:\n• \"Mumpsviren persistieren lebenslang in Speicheldrüsen\" (F27B) → Falsch!\n• \"Aciclovir i.v. lindert Symptome\" (F220E, F127D) → FALSCH!\n  Es gibt KEINE wirksame antivirale Therapie gegen Mumpsviren.\n  Therapie rein symptomatisch.\n• \"Otitis media ist typische Komplikation\" (F87C) → nicht typisch.\n\nGEFÜRCHTETE Komplikation: Orchitis (Fertilitätsrisiko!), Meningitis, Pankreatitis.",
+   ans:"B / C / D / E",note:"Kein Aciclovir bei Mumps! Nur symptomatische Therapie."},
+
+  {id:13,topic:"CMV nach Transplantation",count:5,
+   question:"Welcher CMV-Serostatus Spender/Empfänger hat nach NTX das HÖCHSTE CMV-Risiko?\n\nVerläuft CMV-Reaktivierung immer symptomatisch?",
+   nums:"F30, F38, F55, F92, F137, F198",sems:"SS18 · SS18 · SS20 · SS15 · SS22 · SS24",
+   answer:"Höchstes Risiko: Spender CMV-positiv / Empfänger CMV-negativ (D+/R-)\n→ Empfänger ohne Immunität erhält latent infiziertes Organ.\n\nCMV-Reaktivierung nach NTX verläuft NICHT zwingend symptomatisch!\n\nTherapie/Prophylaxe:\n• Prophylaxe: Valganciclovir\n• Präemptiv: bei CMV-DNA-Nachweis im Blut, auch ohne Symptome\n• Diagnose: CMV-PCR quantitativ – NICHT IgG-Verlauf!",
+   ans:"C / B / D / D / E / D",note:"D+/R- = maximales Risiko einprägen"},
+
+  {id:14,topic:"Aciclovir – Wirkmechanismus",count:2,
+   question:"Durch welchen Mechanismus wirkt Aciclovir?\n\nDiese identische Frage wurde zweimal gestellt!",
+   nums:"F10, F148",sems:"SS19 · SS22",
+   answer:"Wirkmechanismus:\n1. Aufnahme in infizierte Zelle\n2. Phosphorylierung durch VIRALE Thymidinkinase (spezifisch für HSV/VZV)\n3. Weitere Phosphorylierung zu Aciclovirtriphosphat\n4. Einbau in wachsende DNA-Kette durch virale DNA-Polymerase\n5. Kettenabbruch!\n\nFALSCH:\n• Kein Proteaseinhibitor\n• Kein Fusionshemmer\n• Keine Immunstimulation\n• Keine Atemkettenblockade",
+   ans:"B (beide Male)",note:"Identische Frage SS19 + SS22 – garantierter Punkt!"},
+
+  {id:15,topic:"Personal mit HBV/HCV/HIV im Gesundheitswesen",count:3,
+   question:"Dürfen Mitarbeitende mit HBV, HCV oder HIV im Gesundheitswesen tätig sein?\n\nWelche Aussage ist FALSCH?",
+   nums:"F9, F44, F177",sems:"SS19 · SS20 · SS23",
+   answer:"RICHTIG: Tätigkeit erlaubt, wenn Viruslast unter Virus-spezifisch definiertem Schwellenwert.\n\nFALSCH (F177D): \"Sofortiges Tätigkeitsverbot auch wenn Infektion ausgeheilt ist.\"\n→ FALSCH! Kein Verbot bei ausgeheilter Infektion.\n\nFALSCH: Alleiniger Antikörpernachweis (anti-HBc, anti-HCV, anti-HIV) = KEIN sofortiges Berufsverbot!\n\nJeder Fall: individuelle Prüfung erforderlich.",
+   ans:"C / B / D",note:"Viruslast-Schwellenwert entscheidet – kein pauschales Verbot"},
+
+  {id:16,topic:"Hepatitis E",count:6,
+   question:"Welche Aussage zu Hepatitis E ist FALSCH?\n\nWo werden deutsche HEV-Fälle erworben? Chronifizierung möglich?",
+   nums:"F35, F52, F95, F146, F195, F222",sems:"SS18 · SS20 · SS17 · SS22 · SS24 · SS25",
+   answer:"FALSCH:\n• \"Meisten dt. HEV-Infektionen wurden nicht in Deutschland erworben.\" (F35E, F195D)\n→ FALSCH! Mehrzahl ist AUTOCHTHON (v.a. Schweinefleisch).\n\n• \"HEV verläuft immer akut, keine Chronifizierung.\"\n→ FALSCH! Chronifizierung möglich, v.a. bei Immunsupprimierten (Genotyp 3).\n\n• \"Genotyp 1 = Zoonose\" (F222E)\n→ FALSCH! Genotyp 1 = fäkal-oral, kein Tierreservoir.\n\nSchwangerschaft: schwere Verläufe bei Genotyp 1, 3. Trimenon.",
+   ans:"E / A / B / A / D / E",note:"6x gestellt – autochthon + Chronifizierung sind Kernfakten"},
+
+  {id:17,topic:"Zoster oticus / Ramsay-Hunt",count:3,
+   question:"Patient: Ohrschmerz, blutige Bläschen im Gehörgang, Hörminderung, Fieber.\n\nWelche Aussage trifft zu? Wo persistiert VZV?",
+   nums:"F47, F105, F143",sems:"SS20 · SS17 · SS22",
+   answer:"RICHTIG (F47A, F143D): Influenza kann Otitis haemorrhagica bullosa verursachen (blutige Bläschen im Gehörgang).\n\nFALSCH (F105C): \"VZV persistiert in Zentralganglien des Rückenmarks.\"\n→ FALSCH! VZV persistiert in SENSORISCHEN Spinalganglien (und Ganglion geniculi).\n\nRamsay-Hunt-Syndrom = Zoster oticus durch VZV-Reaktivierung (NICHT HSV!).\n\nSymptome: Ohrschmerz, Bläschen, Fazialisparese, Hörminderung.",
+   ans:"A / C / D",note:"VZV in sensorischen Ganglien – nicht Zentralganglien"}
+];
+
+var deck = [];
+var cur = 0;
+var flipped = false;
+var scoreOk = 0;
+var scoreNo = 0;
+var answered = {};
+var missedIds = [];
+var lastMode = 'all';
+var sessions = parseInt(localStorage.getItem('inf_sessions') || '0');
+var bestScore = parseInt(localStorage.getItem('inf_best') || '-1');
+
+function el(id) { return document.getElementById(id); }
+
+function showView(id) {
+  document.querySelectorAll('.view').forEach(function(v) { v.classList.remove('active'); });
+  el(id).classList.add('active');
+}
+
+// ── HOME ──
+function initHome() {
+  el('stat-sessions').textContent = sessions;
+  el('stat-best').textContent = bestScore >= 0 ? bestScore + '%' : '—';
+  var wrap = el('topic-pills');
+  wrap.innerHTML = '';
+  CARDS.forEach(function(c) {
+    var btn = document.createElement('button');
+    btn.className = 'topic-pill';
+    btn.textContent = c.topic;
+    btn.addEventListener('click', function() { startQuiz('topic', c.id); });
+    wrap.appendChild(btn);
+  });
+}
+
+function showHome() { showView('home'); initHome(); }
+
+// ── QUIZ ──
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+function startQuiz(mode, topicId) {
+  lastMode = mode;
+  if (mode === 'all') deck = CARDS.slice();
+  else if (mode === 'shuffle') deck = shuffle(CARDS);
+  else if (mode === 'hottest') deck = CARDS.filter(function(c) { return c.count >= 4; });
+  else if (mode === 'missed') deck = missedIds.length > 0 ? CARDS.filter(function(c) { return missedIds.indexOf(c.id) !== -1; }) : shuffle(CARDS);
+  else if (mode === 'topic') deck = CARDS.filter(function(c) { return c.id === topicId; });
+  if (deck.length === 0) deck = CARDS.slice();
+
+  cur = 0; flipped = false; scoreOk = 0; scoreNo = 0; answered = {};
+  showView('quiz');
+  renderCard();
+}
+
+function renderCard() {
+  var card = deck[cur];
+  flipped = false;
+  el('flip-card').classList.remove('flipped');
+  el('quiz-topic').textContent = card.topic;
+  el('q-num-lbl').textContent = card.nums + '  ·  ' + card.sems;
+  el('q-text').textContent = card.question;
+  buildBack(card);
+  updateProgress();
+  setActionRow('question');
+  el('btn-prev').disabled = cur === 0;
+  el('btn-next').disabled = !answered[deck[cur].id];
+}
+
+function buildBack(card) {
+  var inner = el('back-inner');
+  inner.innerHTML = '';
+
+  var lbl = document.createElement('div');
+  lbl.className = 'back-sec-lbl';
+  lbl.textContent = 'Antwort / Erklärung';
+  inner.appendChild(lbl);
+
+  var ans = document.createElement('p');
+  ans.className = 'back-answer';
+  ans.textContent = card.answer;
+  inner.appendChild(ans);
+
+  if (card.note) {
+    var note = document.createElement('p');
+    note.className = 'back-note';
+    note.textContent = '\u2691 ' + card.note;
+    inner.appendChild(note);
+  }
+
+  var lbl2 = document.createElement('div');
+  lbl2.className = 'back-sec-lbl';
+  lbl2.style.marginBottom = '6px';
+  lbl2.textContent = 'Vorkommende Fragen';
+  inner.appendChild(lbl2);
+
+  var row = document.createElement('div');
+  row.className = 'back-nums-row';
+  card.nums.split(', ').forEach(function(n) {
+    var pill = document.createElement('span');
+    pill.className = 'num-pill';
+    pill.textContent = n;
+    row.appendChild(pill);
+  });
+  var ab = document.createElement('span');
+  ab.className = 'ans-badge';
+  ab.textContent = 'Antworten: ' + card.ans;
+  row.appendChild(ab);
+  inner.appendChild(row);
+}
+
+function setActionRow(state) {
+  var row = el('action-row');
+  row.innerHTML = '';
+  if (state === 'question') {
+    var btn = document.createElement('button');
+    btn.className = 'action-btn btn-primary';
+    btn.textContent = 'Aufdecken \u21BA';
+    btn.addEventListener('click', flipCard);
+    row.appendChild(btn);
+  } else {
+    var b1 = document.createElement('button');
+    b1.className = 'action-btn btn-green';
+    b1.textContent = '\u2713 Gewusst';
+    b1.addEventListener('click', function() { markAnswer(true); });
+    row.appendChild(b1);
+
+    var b2 = document.createElement('button');
+    b2.className = 'action-btn btn-red';
+    b2.textContent = '\u2717 Nicht gewusst';
+    b2.addEventListener('click', function() { markAnswer(false); });
+    row.appendChild(b2);
+  }
+}
+
+function flipCard() {
+  flipped = !flipped;
+  el('flip-card').classList.toggle('flipped', flipped);
+  if (flipped && !answered[deck[cur].id]) {
+    setActionRow('answer');
+  }
+}
+
+function markAnswer(correct) {
+  var id = deck[cur].id;
+  if (answered[id] !== undefined) return;
+  answered[id] = correct;
+  if (correct) {
+    scoreOk++;
+    missedIds = missedIds.filter(function(x) { return x !== id; });
+    flash('ok');
+  } else {
+    scoreNo++;
+    if (missedIds.indexOf(id) === -1) missedIds.push(id);
+    flash('no');
+  }
+  updateProgress();
+  if (cur < deck.length - 1) {
+    setTimeout(function() { navigate(1); }, 360);
+  } else {
+    setTimeout(showResults, 420);
+  }
+}
+
+function flash(type) {
+  var f = el('flash');
+  f.className = 'flash flash-' + type + ' show';
+  setTimeout(function() { f.classList.remove('show'); }, 300);
+}
+
+function navigate(dir) {
+  var next = cur + dir;
+  if (next < 0 || next >= deck.length) return;
+  cur = next;
+  renderCard();
+}
+
+function updateProgress() {
+  var total = deck.length;
+  var done = Object.keys(answered).length;
+  var pct = total > 0 ? Math.round(done / total * 100) : 0;
+  el('prog-lbl').textContent = 'Karte ' + (cur + 1) + ' / ' + total;
+  el('prog-fill').style.width = pct + '%';
+  el('sc-ok').textContent = '\u2713 ' + scoreOk;
+  el('sc-no').textContent = '\u2717 ' + scoreNo;
+  el('btn-prev').disabled = cur === 0;
+  var card = deck[cur];
+  el('btn-next').disabled = card ? !answered[card.id] : true;
+}
+
+// ── RESULTS ──
+function showResults() {
+  sessions++;
+  localStorage.setItem('inf_sessions', sessions);
+  var total = deck.length;
+  var pct = total > 0 ? Math.round(scoreOk / total * 100) : 0;
+  if (pct > bestScore) { bestScore = pct; localStorage.setItem('inf_best', bestScore); }
+
+  el('res-ok').textContent = scoreOk;
+  el('res-no').textContent = scoreNo;
+  el('res-pct').textContent = pct + '%';
+
+  var emoji = '😅', title = 'Weiter üben!';
+  if (pct >= 90) { emoji = '🏆'; title = 'Ausgezeichnet'; }
+  else if (pct >= 70) { emoji = '🎉'; title = 'Gut gemacht'; }
+  else if (pct >= 50) { emoji = '📚'; title = 'Auf dem richtigen Weg'; }
+  el('res-emoji').textContent = emoji;
+  el('res-title').innerHTML = title + ' &ndash; <em>' + pct + '% richtig</em>';
+
+  var mw = el('missed-wrap');
+  var ml = el('missed-list');
+  ml.innerHTML = '';
+  if (missedIds.length > 0) {
+    mw.style.display = '';
+    el('btn-retry-wrong').style.display = '';
+    missedIds.forEach(function(id) {
+      var c = CARDS.filter(function(x) { return x.id === id; })[0];
+      if (c) {
+        var div = document.createElement('div');
+        div.className = 'missed-item';
+        var strong = document.createElement('strong');
+        strong.textContent = c.topic;
+        div.appendChild(strong);
+        ml.appendChild(div);
+      }
+    });
+  } else {
+    mw.style.display = 'none';
+    el('btn-retry-wrong').style.display = 'none';
+  }
+  showView('results');
+}
+
+// ── EVENTS ──
+el('btn-all').addEventListener('click', function() { startQuiz('all'); });
+el('btn-shuffle').addEventListener('click', function() { startQuiz('shuffle'); });
+el('btn-missed').addEventListener('click', function() { startQuiz('missed'); });
+el('btn-hottest').addEventListener('click', function() { startQuiz('hottest'); });
+el('flip-scene').addEventListener('click', flipCard);
+el('btn-prev').addEventListener('click', function() { navigate(-1); });
+el('btn-next').addEventListener('click', function() { navigate(1); });
+el('btn-quit').addEventListener('click', showHome);
+el('btn-restart').addEventListener('click', function() { startQuiz(lastMode); });
+el('btn-retry-wrong').addEventListener('click', function() { startQuiz('missed'); });
+el('btn-home2').addEventListener('click', showHome);
+
+document.addEventListener('keydown', function(e) {
+  if (!el('quiz').classList.contains('active')) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+  if (e.key === 'ArrowRight') navigate(1);
+  if (e.key === 'ArrowLeft') navigate(-1);
+  if ((e.key === 'y' || e.key === 'Y') && flipped) markAnswer(true);
+  if ((e.key === 'n' || e.key === 'N') && flipped) markAnswer(false);
+});
+
+initHome();
+</script>
+</body>
+</html>
